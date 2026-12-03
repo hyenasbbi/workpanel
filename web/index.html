@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de Trabajos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000; --surface:#0d0d0d; --surface2:#141414; --border:#1f1f1f; --border2:#2e2e2e;
+  --text:#eee; --muted:#8f8f8f; --accent:#ff6735; --accent2:#e14fd2;
+  --input:rgba(77,77,77,.3); --ok:#3ecf8e; --danger:#ff4d4f; --warn:#ffb020;
+  --grad:linear-gradient(135deg,#ff6735 0%,#ff3d7f 55%,#e14fd2 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:14px;min-height:100vh}
+h1,h2,h3,.display{font-family:"Hanken Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+h1{font-size:26px;font-weight:700} h2{font-size:20px;font-weight:600} h3{font-size:16px;font-weight:600}
+a{color:var(--accent);text-decoration:none}
+.muted{color:var(--muted)} .small{font-size:12px}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;background:var(--accent);color:#000;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid #4a1c1d}
+.btn.warn{background:transparent;color:var(--warn);border:1px solid #4d3a10}
+.btn.sm{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--border2);border-radius:12px;color:var(--text);padding:11px 14px;font:inherit;outline:none;color-scheme:dark}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{display:block;font-size:13px;color:#cfcfcf;margin:14px 0 6px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* idioma */
+.lang{display:inline-flex;border:1px solid var(--border2);border-radius:999px;padding:2px}
+.lang button{background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px}
+.lang button.on{background:var(--accent);color:#000}
+
+/* Login */
+.login-wrap{min-height:100vh;display:grid;place-items:center;background:#181818;padding:20px;position:relative}
+.login-wrap>.lang{position:absolute;top:18px;right:18px}
+.login{display:grid;grid-template-columns:1fr 1fr;width:min(960px,100%);border-radius:14px;overflow:hidden;background:#000;min-height:440px}
+.login-art{background:radial-gradient(120% 90% at 85% 100%,#e14fd2 0%,transparent 45%),radial-gradient(90% 70% at 10% 20%,#ff6735 0%,transparent 55%),radial-gradient(70% 60% at 70% 30%,#ff7a1a 0%,transparent 60%),#000;display:grid;place-items:center}
+.brand-big{font-family:"Hanken Grotesk";font-size:34px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.login-form{padding:44px 32px;display:flex;flex-direction:column;justify-content:center}
+.login-form .btn{width:100%;justify-content:center;margin-top:22px;padding:12px}
+.demo{margin-top:18px;padding:12px;border:1px dashed var(--border2);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.6}
+.demo b{color:var(--text)}
+.err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
+
+/* Layout */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-family:"Hanken Grotesk";font-weight:700;font-size:19px;padding:0 10px 22px;display:flex;align-items:center;gap:10px}
+.dot{width:22px;height:22px;border-radius:7px;background:var(--grad)}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#cfcfcf;cursor:pointer}
+.nav:hover{background:var(--surface2)}
+.nav.active{background:var(--surface2);color:#fff;box-shadow:inset 2px 0 0 var(--accent)}
+.badge{margin-left:auto;background:var(--accent);color:#000;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+.side .me{margin-top:auto;padding:12px;border:1px solid var(--border);border-radius:12px}
+.role{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,103,53,.14);color:var(--accent);margin-top:4px}
+.main{padding:28px 34px 60px;max-width:1240px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:6px;cursor:pointer}
+.crumb:hover{color:var(--text)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat .n{font-family:"Hanken Grotesk";font-size:28px;font-weight:700;margin-top:6px}
+.stat .n.sm{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.client-card{cursor:pointer;transition:border-color .15s}
+.client-card:hover{border-color:var(--border2)}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.bar{height:6px;border-radius:99px;background:#222;overflow:hidden;margin:12px 0 6px}
+.bar>i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--border2);color:#cfcfcf;white-space:nowrap}
+.pill.ok{border-color:#1d4d37;color:var(--ok)} .pill.off{border-color:#4a1c1d;color:var(--danger)}
+.pill.warn{border-color:#4d3a10;color:var(--warn)} .pill.hot{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.dates{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.dates b{color:var(--text);font-weight:500}
+.late{color:var(--danger)!important}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid var(--border)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface2)}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--border2);border-radius:16px}
+
+/* Work cards */
+.work{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.work .body{padding:14px;display:flex;flex-direction:column;gap:8px}
+.ba{position:relative;aspect-ratio:4/5;background:#111;overflow:hidden;user-select:none}
+.ba img,.ba .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .after{clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;transform:translateX(-1px);pointer-events:none}
+.ba .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:14px}
+.ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba .tag{position:absolute;top:10px;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.65);pointer-events:none}
+.ba .tag.l{left:10px} .ba .tag.r{right:10px}
+.ph{display:grid;place-items:center;color:#555;font-size:12px;background:repeating-linear-gradient(45deg,#121212 0 10px,#161616 10px 20px)}
+.ph.a{background:linear-gradient(160deg,#2a1208,#3a0f2e)}
+.locked{border-style:dashed;border-color:var(--border2);background:repeating-linear-gradient(135deg,#0a0a0a 0 12px,#0e0e0e 12px 24px);display:grid;place-items:center;min-height:300px;text-align:center;color:#666;gap:6px;align-content:center}
+.locked .lk{font-size:26px;opacity:.7}
+
+/* Bandeja */
+.mail{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:10px}
+.mail.hl{border-color:rgba(255,103,53,.55);background:linear-gradient(90deg,rgba(255,103,53,.08),transparent 40%),var(--surface)}
+.mail.seen{opacity:.55}
+.mail .av{width:38px;height:38px;border-radius:50%;background:#222;display:grid;place-items:center;font-weight:700}
+.mail.hl .av{background:var(--grad);color:#000}
+.mail .subj{font-weight:600;margin:2px 0}
+.mail .acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.warnbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,77,79,.08);border:1px solid #4a1c1d;color:#ff8a8b;font-size:12px}
+.okbox{margin-top:8px;font-size:12px;color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;border:1px solid var(--border2);font-size:12px}
+.chip button{background:#222;border:0;color:#aaa;border-radius:50%;width:20px;height:20px}
+
+/* Guest */
+.guest-top{border-bottom:1px solid var(--border);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tabs{display:flex;gap:6px;padding:0 28px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:14px 16px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:#fff;border-color:var(--accent)}
+.guest-main{padding:28px;max-width:1200px;margin:0 auto}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-bottom:28px;padding:24px;border-radius:18px;background:radial-gradient(80% 140% at 100% 0%,rgba(225,79,210,.18),transparent 60%),radial-gradient(70% 120% at 0% 100%,rgba(255,103,53,.18),transparent 60%),var(--surface);border:1px solid var(--border)}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center}
+.ring .in{width:96px;height:96px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center}
+.ring .in b{font-family:"Hanken Grotesk";font-size:28px;display:block;line-height:1}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px}
+.kpis div b{font-family:"Hanken Grotesk";font-size:22px;display:block}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:50;padding:20px;backdrop-filter:blur(3px)}
+.modal{background:#0b0b0b;border:1px solid var(--border2);border-radius:18px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:24px}
+.modal.wide{width:min(460px,100%);padding:0;overflow:hidden}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.drop{border:1px dashed var(--border2);border-radius:12px;aspect-ratio:4/5;display:grid;place-items:center;color:var(--muted);cursor:pointer;overflow:hidden;position:relative;background:var(--input);font-size:12px;text-align:center}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-weight:600;z-index:99;font-size:13px}
+.linkbox{display:flex;gap:8px;margin-top:8px}
+.linkbox input{font-size:12px}
+@media (max-width:820px){
+  .login{grid-template-columns:1fr}.login-art{min-height:160px}
+  .app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--border)}
+  .side .me{margin:0 0 0 auto}.brand{padding-bottom:0}.main{padding:20px}
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center}.kpis{justify-content:center}
+  .field-row{grid-template-columns:1fr}
+  .mail{grid-template-columns:auto 1fr}.mail .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ============================================================
+   IDIOMAS (ES / EN)
+   ============================================================ */
+const I18N={
+es:{
+  login_title:'Iniciar sesión',login_sub:'Por favor, ingresá tus credenciales para continuar.',email:'Correo electrónico',password:'Contraseña',enter:'Ingresar',
+  demo_users:'Usuarios de prueba:',bad_login:'Correo o contraseña incorrectos',inactive:'Tu usuario está desactivado. Contactá al administrador.',
+  logout:'Cerrar sesión',admin:'Admin',seller:'Vendedor',
+  nav_sellers:'Vendedores',nav_works:'Todos los trabajos',nav_alerts:'Alertas',nav_clients:'Mis clientes',nav_inbox:'Bandeja de mails',
+  sellers_sub:'Creá usuarios de vendedor y revisá su trabajo.',new_seller:'+ Nuevo vendedor',
+  st_sellers:'Vendedores',st_clients:'Clientes',st_works:'Trabajos registrados',st_pending:'Posts pendientes',st_alerts:'Alertas abiertas',
+  col_seller:'Vendedor',col_email:'Correo',col_clients:'Clientes',col_works:'Trabajos',col_status:'Estado',col_date:'Fecha',col_client:'Cliente',col_note:'Nota',col_reel:'Reel',
+  active:'Activo',inactive_s:'Inactivo',edit:'Editar',no_sellers:'Todavía no hay vendedores. Creá el primero.',
+  seller_new:'Nuevo vendedor',seller_edit:'Editar vendedor',name:'Nombre',email_user:'Correo (usuario)',pass_keep:'(dejar vacío para no cambiar)',min6:'Mínimo 6 caracteres',
+  user_active:'Usuario activo',cancel:'Cancelar',save:'Guardar',email_used:'Ese correo ya está en uso',seller_saved:'Vendedor guardado',
+  works_sub:'Lo último que registró cada vendedor.',no_works:'Sin trabajos aún.',view:'▶ Ver',
+  back_sellers:'← Vendedores',clients_loaded:'{0} cliente(s) cargado(s)',new_client:'+ Nuevo cliente',
+  guest_link:'Link de invitados',guest_link_sub:'Muestra una pestaña por cada cliente. Solo lectura. Para un cliente puntual, usá el link de su ficha.',
+  copy:'Copiar',open:'Abrir',copied:'Link copiado',no_clients:'Todavía no hay clientes cargados.',
+  of_posts:'{0} de {1} posts',left_n:'Quedan {0}',plan_full:'Plan completo',
+  client_new:'Nuevo cliente',client_edit:'Editar cliente',brand_name:'Nombre / marca',plan_name:'Nombre del plan',plan_posts:'Cantidad de posts del plan',
+  start_date:'Inicio del plan',pay_date:'Fecha de pago',pay_overdue:'vencido',
+  delete:'Eliminar',client_saved:'Cliente guardado',del_client_q:'¿Eliminar este cliente y todos sus trabajos? No se puede deshacer.',
+  not_found:'No encontrado',seller_lbl:'Vendedor',register_work:'+ Registrar trabajo',plan_full_tip:'Plan completo: aumentá la cantidad de posts del plan',
+  published:'Publicados',remaining:'Restantes',progress:'Avance',client_link:'Link para este cliente',client_link_sub:'Solo ve su propia pestaña, en modo lectura.',
+  work_new:'Registrar trabajo',work_edit:'Editar trabajo',reel_link:'Link del reel de Instagram',photo_before:'Foto antes',photo_after:'Foto después',
+  upload:'Tocá para subir<br>una foto',pub_date:'Fecha de publicación',note_opt:'Nota (opcional)',note_ph:'Ej: tratamiento, servicio',
+  bad_reel:'Pegá un link de reel/post de Instagram válido',work_saved:'Trabajo registrado',del_work_q:'¿Eliminar este trabajo?',
+  post_n:'Post #{0}',locked:'Bloqueado · pendiente',watch_reel:'▶ Ver reel',open_ig:'Abrir en Instagram ↗',close:'Cerrar',not_reel:'El link no parece un reel de Instagram.',
+  before:'Antes',after:'Después',no_before:'Sin foto “antes”',no_after:'Sin foto “después”',
+  guest_badge:'Vista de invitado · solo lectura',contracted:'{0} posts contratados',works:'Trabajos',slide_hint:'Deslizá sobre la foto para comparar antes / después',
+  bad_link:'Este link no es válido o ya no está disponible.',storage_full:'Sin espacio: las fotos son muy pesadas',
+  inbox_sub:'Mails que llegan a tu Gmail. Los de remitentes destacados son nuevos posteos a trabajar.',
+  hl_senders:'Remitentes destacados',hl_senders_sub:'Si llega un mail de estas direcciones (o dominios), se marca como nuevo posteo y te llega una notificación.',
+  add:'Agregar',sender_ph:'ej: posteos@agencia.com o @agencia.com',
+  notif_on:'🔔 Activar notificaciones',notif_ok:'🔔 Notificaciones activas',notif_denied:'Notificaciones bloqueadas en el navegador',
+  simulate:'Simular mail entrante',new_post:'Nuevo posteo',
+  f_all:'Todos',f_hl:'Destacados',f_pending:'Sin ver',
+  profile:'Perfil',avail_ok:'✓ Cliente disponible: {0} ({1} restantes)',avail_missing:'⚠ El perfil @{0} no está entre tus clientes disponibles',
+  avail_full:'⚠ {0} ya completó su plan (no quedan posts)',avail_nohandle:'No se detectó un perfil de Instagram en el mail',
+  mark_seen:'Marcar visto',alert_btn:'⚠ Alertar: perfil no disponible',alert_sent:'Alerta enviada',alerted:'Alertado',
+  alert_note_q:'Nota para el administrador (opcional):',
+  alerts_sub:'Perfiles que los vendedores marcaron como no disponibles para trabajar.',no_alerts:'No hay alertas.',
+  reason_missing:'Perfil no cargado',reason_full:'Plan completo',reason_manual:'Marcado manualmente',
+  resolve:'Resolver',resolved:'Resuelta',open_s:'Abierta',col_profile:'Perfil',col_reason:'Motivo',col_mail:'Mail',
+  no_mails:'No hay mails.',notif_title:'Nuevo posteo de {0}',
+  notif_inbox_tip:'En la versión real esto se conecta a Gmail. Hoy podés probar con “Simular mail entrante”.',
+  pay_next:'Próximo pago'
+},
+en:{
+  login_title:'Sign in',login_sub:'Please enter your credentials to continue.',email:'Email',password:'Password',enter:'Sign in',
+  demo_users:'Test users:',bad_login:'Wrong email or password',inactive:'Your user is disabled. Contact the administrator.',
+  logout:'Sign out',admin:'Admin',seller:'Seller',
+  nav_sellers:'Sellers',nav_works:'All work',nav_alerts:'Alerts',nav_clients:'My clients',nav_inbox:'Mail inbox',
+  sellers_sub:'Create seller users and review their work.',new_seller:'+ New seller',
+  st_sellers:'Sellers',st_clients:'Clients',st_works:'Logged work',st_pending:'Pending posts',st_alerts:'Open alerts',
+  col_seller:'Seller',col_email:'Email',col_clients:'Clients',col_works:'Work',col_status:'Status',col_date:'Date',col_client:'Client',col_note:'Note',col_reel:'Reel',
+  active:'Active',inactive_s:'Inactive',edit:'Edit',no_sellers:'No sellers yet. Create the first one.',
+  seller_new:'New seller',seller_edit:'Edit seller',name:'Name',email_user:'Email (username)',pass_keep:'(leave empty to keep it)',min6:'At least 6 characters',
+  user_active:'Active user',cancel:'Cancel',save:'Save',email_used:'That email is already in use',seller_saved:'Seller saved',
+  works_sub:'Latest work logged by each seller.',no_works:'No work yet.',view:'▶ View',
+  back_sellers:'← Sellers',clients_loaded:'{0} client(s)',new_client:'+ New client',
+  guest_link:'Guest link',guest_link_sub:'Shows one tab per client. Read only. For a single client, use the link on their page.',
+  copy:'Copy',open:'Open',copied:'Link copied',no_clients:'No clients yet.',
+  of_posts:'{0} of {1} posts',left_n:'{0} left',plan_full:'Plan complete',
+  client_new:'New client',client_edit:'Edit client',brand_name:'Name / brand',plan_name:'Plan name',plan_posts:'Number of posts in plan',
+  start_date:'Plan start',pay_date:'Payment date',pay_overdue:'overdue',
+  delete:'Delete',client_saved:'Client saved',del_client_q:'Delete this client and all their work? This cannot be undone.',
+  not_found:'Not found',seller_lbl:'Seller',register_work:'+ Log work',plan_full_tip:'Plan complete: increase the number of posts in the plan',
+  published:'Published',remaining:'Remaining',progress:'Progress',client_link:'Link for this client',client_link_sub:'They only see their own tab, read only.',
+  work_new:'Log work',work_edit:'Edit work',reel_link:'Instagram reel link',photo_before:'Before photo',photo_after:'After photo',
+  upload:'Tap to upload<br>a photo',pub_date:'Publish date',note_opt:'Note (optional)',note_ph:'e.g. treatment, service',
+  bad_reel:'Paste a valid Instagram reel/post link',work_saved:'Work logged',del_work_q:'Delete this work?',
+  post_n:'Post #{0}',locked:'Locked · pending',watch_reel:'▶ Watch reel',open_ig:'Open in Instagram ↗',close:'Close',not_reel:'This link does not look like an Instagram reel.',
+  before:'Before',after:'After',no_before:'No “before” photo',no_after:'No “after” photo',
+  guest_badge:'Guest view · read only',contracted:'{0} posts in plan',works:'Work',slide_hint:'Slide over the photo to compare before / after',
+  bad_link:'This link is invalid or no longer available.',storage_full:'Out of space: photos are too large',
+  inbox_sub:'Emails arriving at your Gmail. Those from highlighted senders are new posts to work on.',
+  hl_senders:'Highlighted senders',hl_senders_sub:'Emails from these addresses (or domains) are marked as new posts and trigger a notification.',
+  add:'Add',sender_ph:'e.g. posts@agency.com or @agency.com',
+  notif_on:'🔔 Turn on notifications',notif_ok:'🔔 Notifications on',notif_denied:'Notifications are blocked in the browser',
+  simulate:'Simulate incoming email',new_post:'New post',
+  f_all:'All',f_hl:'Highlighted',f_pending:'Unseen',
+  profile:'Profile',avail_ok:'✓ Available client: {0} ({1} left)',avail_missing:'⚠ Profile @{0} is not among your available clients',
+  avail_full:'⚠ {0} has completed their plan (no posts left)',avail_nohandle:'No Instagram profile found in this email',
+  mark_seen:'Mark as seen',alert_btn:'⚠ Alert: profile not available',alert_sent:'Alert sent',alerted:'Alerted',
+  alert_note_q:'Note for the administrator (optional):',
+  alerts_sub:'Profiles that sellers flagged as not available to work on.',no_alerts:'No alerts.',
+  reason_missing:'Profile not loaded',reason_full:'Plan complete',reason_manual:'Flagged manually',
+  resolve:'Resolve',resolved:'Resolved',open_s:'Open',col_profile:'Profile',col_reason:'Reason',col_mail:'Email',
+  no_mails:'No emails.',notif_title:'New post from {0}',
+  notif_inbox_tip:'In the real version this connects to Gmail. For now, try “Simulate incoming email”.',
+  pay_next:'Next payment'
+}};
+let lang=localStorage.getItem('pt_lang')||'es';
+const t=(k,...a)=>{let s=I18N[lang][k]??I18N.es[k]??k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
+function setLang(l){lang=l;localStorage.setItem('pt_lang',l);document.documentElement.lang=l;render()}
+const langToggle=()=>`<div class="lang"><button class="${lang==='es'?'on':''}" onclick="setLang('es')">ES</button><button class="${lang==='en'?'on':''}" onclick="setLang('en')">EN</button></div>`;
+document.documentElement.lang=lang;
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
