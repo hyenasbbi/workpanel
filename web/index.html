@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Panel de Trabajos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -141,13 +143,123 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--surface2)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-weight:600;z-index:99;font-size:13px}
 .linkbox{display:flex;gap:8px;margin-top:8px}
 .linkbox input{font-size:12px}
+/* que todo el texto quede dentro de sus tarjetas */
+.card,.stat,.work,.mail>div,.head>div{min-width:0}
+.card,.stat{overflow:hidden}
+h1,h3,.subj{overflow-wrap:anywhere}
+.ell{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .n.sm{font-size:clamp(15px,1.5vw,19px)}
+.client-card .row{flex-wrap:nowrap}
+.client-card .row h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.client-card .row .pill{flex-shrink:0}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;min-width:0}
+.iglink{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}
+.iglink:hover{text-decoration:underline}
+.dates{display:flex;flex-wrap:wrap;gap:4px 14px}
+.dates span,.payline>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.payline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.payline b{color:var(--text);font-weight:500}
+.paylist{margin-top:10px;display:flex;flex-direction:column}
+.payrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);min-width:0}
+.payamt{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.field-row.three{grid-template-columns:1.2fr .8fr 1fr}
+.linkbox input{min-width:0}
+
+.navs{display:flex;flex-direction:column;gap:4px}
+.nav .ico{display:inline-grid;place-items:center;opacity:.9}
+.nav .badge{margin-left:auto}
+.me-short{display:none}
+
+/* ================= Tablet y celular ================= */
 @media (max-width:820px){
-  .login{grid-template-columns:1fr}.login-art{min-height:160px}
-  .app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--border)}
-  .side .me{margin:0 0 0 auto}.brand{padding-bottom:0}.main{padding:20px}
-  .hero{grid-template-columns:1fr;justify-items:center;text-align:center}.kpis{justify-content:center}
-  .field-row{grid-template-columns:1fr}
-  .mail{grid-template-columns:auto 1fr}.mail .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .login-wrap{padding:14px;align-items:start;padding-top:64px}
+  .login{grid-template-columns:1fr;min-height:0}.login-art{min-height:120px}
+  .login-form{padding:26px 20px 30px}
+
+  /* menú lateral -> barra superior fija */
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{align-content:start;position:sticky;top:0;z-index:20;height:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;
+        padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-right:0;border-bottom:1px solid var(--border);background:#000}
+  /* sin backdrop-filter: si no, el menú fijo de abajo quedaría atado a esta barra */
+  .brand{padding:0;font-size:17px}
+  .side .me{display:none}
+  .me-short{display:flex;gap:6px;align-items:center}
+
+  /* menú inferior, como en las apps */
+  .navs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:0;
+        padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(12,12,12,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border)}
+  .nav{position:relative;flex-direction:column;justify-content:center;gap:3px;padding:7px 4px;border-radius:12px;font-size:11px;font-weight:500;
+       color:var(--muted);background:transparent!important;box-shadow:none!important;text-align:center}
+  .nav .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .nav.active{color:var(--accent)}
+  .nav.active .ico{background:rgba(255,103,53,.14)}
+  .nav .ico{display:grid;place-items:center;width:46px;height:28px;border-radius:999px}
+  .nav .badge{position:absolute;top:2px;left:calc(50% + 8px);margin:0;font-size:10px;padding:0 6px}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+  .main{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+  h1{font-size:22px}
+  .head{align-items:stretch;margin-bottom:16px;gap:12px}
+  .head>div:last-child:not(:first-child){display:flex;gap:8px;width:100%}
+  .head>div:last-child .btn{flex:1;justify-content:center}
+  /* título + botón en la misma línea (ej. Mis clientes / + Nuevo cliente) */
+  .head:has(>.btn){flex-wrap:nowrap;align-items:center}
+  .head>.btn{flex:0 0 auto;padding:10px 14px}
+
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:14px}.stat .n{font-size:22px}.stat .n.sm{font-size:15px}
+
+  .linkbox{flex-wrap:wrap}.linkbox input{flex:1 1 100%}
+  .linkbox .btn{flex:1;justify-content:center}
+
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px 14px;gap:16px}
+  .kpis{justify-content:center;gap:16px 22px}
+  .field-row{grid-template-columns:1fr;gap:0}
+  .field-row.three{grid-template-columns:1fr 1fr;gap:0 10px}
+  .guest-top{padding:14px}.guest-main{padding:18px 14px}.tabs{padding:0 8px}
+  .guest-top .pill{display:none}
+
+  .mail{grid-template-columns:auto 1fr;padding:14px;gap:10px}
+  .mail .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}
+
+  /* tablas -> tarjetas */
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  .card:has(>table){padding:0;background:transparent;border:0}
+  tr{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px 14px;margin-bottom:10px}
+  td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);text-align:right}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--muted);font-size:12px;text-align:left;flex-shrink:0}
+  td[data-label=""]::before{display:none}
+  td[data-label=""]{justify-content:flex-end}
+
+  /* modales como hoja inferior */
+  .overlay{padding:0;align-items:end}
+  .modal{width:100%;max-height:94vh;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  .modal.wide{width:100%}
+  .modal .actions{position:sticky;bottom:-20px;background:#0b0b0b;padding:12px 0;margin-bottom:-12px}
+  .modal .actions .btn{flex:1;justify-content:center}
+  .drop{aspect-ratio:1/1}
+
+  /* evita el zoom automático de iPhone al tocar un campo */
+  input,select,textarea{font-size:16px}
+}
+@media (max-width:560px){
+  .linkbox input{display:none}
+  .linkbox{margin-top:12px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .wgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .wgrid .work .body{padding:10px;gap:6px}
+  .wgrid .work .body .row{flex-wrap:wrap;gap:6px}
+  .wgrid .work .body .btn{padding:6px 10px;font-size:11px}
+  .wgrid .ba .tag{font-size:10px;padding:2px 6px;top:6px}
+  .wgrid .ba .tag.l{left:6px}.wgrid .ba .tag.r{right:6px}
+  .wgrid .locked{min-height:240px}
+  .ring{width:104px;height:104px}.ring .in{width:84px;height:84px}.ring .in b{font-size:24px}
+  .kpis div b{font-size:19px}
+  .drop{aspect-ratio:4/5}
+  .field-row:has(.drop){grid-template-columns:1fr 1fr;gap:10px}
 }
 </style>
 </head>

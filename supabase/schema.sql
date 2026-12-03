@@ -212,3 +212,45 @@ revoke execute on function public.is_admin() from public, anon;
 revoke execute on function public.is_active_user() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_active_user() to authenticated;
+
+-- ============================================================
+-- Importe del plan, ciclo de pago e historial de pagos
+-- ============================================================
+alter table public.clients
+  add column plan_amount numeric(12,2),
+  add column currency text not null default 'USD' check (currency in ('USD','ARS','EUR','MXN','CLP','COP','UYU','PEN','BRL')),
+  add column billing_days int not null default 30 check (billing_days between 1 and 366);
+
+create table public.payments (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references public.clients(id) on delete cascade,
+  seller_id uuid not null references public.profiles(id) on delete cascade,
+  amount numeric(12,2),
+  currency text not null default 'USD',
+  paid_at date not null default current_date,
+  due_date date,
+  created_at timestamptz not null default now()
+);
+create index on public.payments(client_id);
+create index on public.payments(seller_id);
+alter table public.payments enable row level security;
+
+create policy payments_all on public.payments for all to authenticated
+  using ((seller_id = auth.uid() and public.is_active_user()) or public.is_admin())
+  with check (
+    exists (select 1 from public.clients c where c.id = client_id and c.seller_id = payments.seller_id)
+    and ((seller_id = auth.uid() and public.is_active_user()) or public.is_admin())
+  );
+
+create or replace function public.mark_paid(p_client uuid, p_paid_at date, p_amount numeric, p_next date)
+returns void language plpgsql security invoker set search_path = public as $$
+declare c public.clients%rowtype;
+begin
+  select * into c from public.clients where id = p_client for update;
+  if not found then raise exception 'NOT_FOUND'; end if;
+  insert into public.payments (client_id, seller_id, amount, currency, paid_at, due_date)
+  values (c.id, c.seller_id, coalesce(p_amount, c.plan_amount), c.currency, coalesce(p_paid_at, current_date), c.pay_date);
+  update public.clients set pay_date = p_next where id = c.id;
+end $$;
+revoke all on function public.mark_paid(uuid, date, numeric, date) from public, anon;
+grant execute on function public.mark_paid(uuid, date, numeric, date) to authenticated;
